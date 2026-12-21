@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROTOTYP – Oblékáček, vzhled aplikace</title>
+<!--
+  PROTOTYP, zahodit. Otázka: jak má vypadat webová aplikace Oblékáčku na mobilu?
+  Tři strukturálně odlišné varianty, přepínání ?variant=A|B|C, šipky dole nebo ← →.
+  Data jsou falešná, stav jen v paměti. Viz issue „Vzhled webové aplikace“.
+-->
+<style>
+  :root{
+    --bg:#0f1115; --panel:#181b22; --panel2:#20242d; --line:#2b303b;
+    --text:#e9ecf1; --muted:#8b93a3; --accent:#4cc38a; --warn:#e0a84b;
+    --a:#ff7eb6; --b:#5aa9ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding:0 0 120px}
+  button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:16px;max-width:560px;margin:0 auto}
+  header.top h1{font-size:20px;margin:0}
+  .timer{font-size:13px;color:var(--muted)}
+  .gear{width:40px;height:40px;border-radius:12px;background:var(--panel);font-size:20px}
+  .btn{padding:12px 14px;border-radius:12px;background:var(--panel2);font-weight:600;font-size:14px}
+  .btn.primary{background:var(--accent);color:#08140e}
+  .btn.ghost{background:transparent;border:1px solid var(--line)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .muted{color:var(--muted)}
+  .celebrate{animation:pulse .5s ease-in-out 3}
+  @keyframes pulse{50%{filter:brightness(1.8);transform:scale(1.03)}}
+  .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#08140e;
+    padding:10px 16px;border-radius:999px;font-weight:700;z-index:30;display:none}
+
+  /* ---------- Varianta A: dva sloupce ---------- */
+  .A-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .A-col{background:var(--panel);border-radius:18px;padding:12px;border-top:4px solid var(--c)}
+  .A-col h2{margin:0 0 2px;font-size:17px}
+  .A-col .count{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .A-puk{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;
+    aspect-ratio:1/1;max-width:120px;margin:0 auto 10px;border-radius:50%;background:var(--panel2);
+    border:2px solid var(--line);transition:.15s}
+  .A-puk .e{font-size:34px;filter:grayscale(1);opacity:.55}
+  .A-puk .n{font-size:12px;color:var(--muted)}
+  .A-puk.on{background:var(--c);border-color:var(--c);box-shadow:0 0 22px var(--c)}
+  .A-puk.on .e{filter:none;opacity:1}
+  .A-puk.on .n{color:#111;font-weight:700}
+  .A-col .row{justify-content:center}
+  .A-col .btn{font-size:12px;padding:8px 10px}
+  .A-global{margin-top:14px}
+
+  /* ---------- Varianta B: jedno dítě naráz, seznam ---------- */
+  .B-tabs{display:flex;background:var(--panel);border-radius:14px;padding:4px;margin-bottom:14px}
+  .B-tab{flex:1;padding:10px;border-radius:10px;font-weight:700;color:var(--muted)}
+  .B-tab.act{background:var(--panel2);color:var(--text);box-shadow:inset 0 -3px 0 var(--c)}
+  .B-prog{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:6px 0 4px}
+  .B-prog i{display:block;height:100%;background:var(--c);transition:.2s}
+  .B-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .B-item{display:flex;align-items:center;gap:14px;background:var(--panel);padding:12px 14px;border-radius:14px;text-align:left}
+  .B-item .e{font-size:28px;width:40px;text-align:center}
+  .B-item .n{flex:1;font-weight:600}
+  .B-sw{width:52px;height:30px;border-radius:99px;background:var(--panel2);position:relative;transition:.15s}
+  .B-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#556;transition:.15s}
+  .B-item.on .B-sw{background:var(--c)}
+  .B-item.on .B-sw::after{left:25px;background:#fff}
+  .B-other{background:var(--panel);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+
+  /* ---------- Varianta C: jako na zdi ---------- */
+  .C-wall{background:linear-gradient(#f4f1ea,#e9e4d8);border-radius:18px;padding:16px 10px 10px;color:#222;position:relative}
+  .C-wall h3{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#777;text-align:center}
+  .C-sets{display:grid;grid-template-columns:1fr 1px 1fr;gap:10px}
+  .C-sep{background:#d5cfc2}
+  .C-name{text-align:center;font-weight:800;color:var(--c);margin-bottom:6px}
+  .C-rows{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px}
+  .C-puk{width:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .C-puk .d{width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid #cfc8b8;
+    display:flex;align-items:center;justify-content:center;font-size:24px;transition:.15s}
+  .C-puk .hook{width:4px;height:12px;background:#9a917f;border-radius:0 0 4px 4px}
+  .C-puk small{font-size:10px;color:#666}
+  .C-puk.on .d{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent),0 0 18px var(--c)}
+  .C-boots{margin-top:16px;padding-top:10px;border-top:1px dashed #cfc8b8}
+  .C-bar{position:sticky;bottom:72px;margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .C-bar .btn{font-size:12px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .C-bar .btn b{font-size:18px}
+
+  /* ---------- Nastavení (společné, bottom sheet) ---------- */
+  .sheet-bg{position:fixed;inset:0;background:#0009;display:none;z-index:20}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--panel);
+    border-radius:20px 20px 0 0;padding:18px 16px 110px;max-width:560px;margin:0 auto}
+  .sheet h2{margin:0 0 10px}
+  .sheet h3{margin:18px 0 8px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .field input,.field select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;max-width:60%}
+  .field input[type=color]{padding:2px;width:48px;height:36px}
+  .field input.emoji{width:56px;text-align:center}
+  .kus{display:flex;gap:8px;margin:6px 0}
+  .kus input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit}
+  .kus input.emoji{width:52px;text-align:center}
+  .kus input.name{flex:1}
+  .seg{display:flex;background:var(--panel2);border-radius:10px;padding:3px}
+  .seg button{padding:6px 10px;border-radius:8px;font-size:13px;color:var(--muted)}
+  .seg button.act{background:var(--accent);color:#08140e;font-weight:700}
+  .note{font-size:12px;color:var(--warn);margin-top:6px}
+
+  /* ---------- Stav prototypu + přepínač (není součást návrhu) ---------- */
+  .state{max-width:560px;margin:24px auto 0;padding:12px 16px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#7d8597;border-top:1px dashed #333}
+  .switcher{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;
+    background:#fff;color:#111;border-radius:999px;padding:6px;box-shadow:0 6px 24px #000a;font:600 14px system-ui}
+  .switcher button{color:#111;width:36px;height:36px;border-radius:50%;background:#eee;font-size:18px}
+  .switcher span{padding:0 12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<header class="top">
+  <div><h1>Oblékáček</h1><div class="timer" id="timer"></div></div>
+  <button class="gear" id="openSettings" aria-label="Nastavení">⚙️</button>
+</header>
+<main class="wrap" id="app"></main>
+
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="state" id="state"></div>
+
+<div class="switcher" id="switcher">
+  <button id="prev" aria-label="Předchozí varianta">‹</button>
+  <span id="vlabel"></span>
+  <button id="next" aria-label="Další varianta">›</button>
+</div>
+
+<script>
+// ---------- Logika (čistý modul, bez DOM) ----------
+const Model = (() => {
+  const kusy = () => [
+    {e:"🥾",n:"Boty"},{e:"🧥",n:"Bunda"},{e:"🧢",n:"Čepice"},{e:"🧣",n:"Šála"},{e:"👕",n:"Mikina"},
+    {e:"🧤",n:"Rukavice"},{e:"👖",n:"Kalhoty"}
+  ];
+  function init(){
+    return {
+      rezim:"jednobarevny", casovacMin:5, ledNaPuk:3, jas:40, zbyvaS:5*60,
+      sady:[
+        {jmeno:"Anička", barva:"#ff7eb6", aktivni:5, kusy:kusy(), stav:Array(7).fill(false)},
+        {jmeno:"Tomík",  barva:"#5aa9ff", aktivni:5, kusy:kusy(), stav:Array(7).fill(false)}
+      ]
+    };
+  }
+  const maxPuku = s => s.rezim==="barevny" ? 7 : 5;
+  const splnena = sada => sada.stav.slice(0,sada.aktivni).every(Boolean);
+  function toggle(s, si, i){
+    const sada = s.sady[si];
+    if(i >= sada.aktivni) return {s, udalost:null};
+    const predSada = splnena(sada), predVse = s.sady.every(splnena);
+    sada.stav[i] = !sada.stav[i];
+    s.zbyvaS = s.casovacMin*60;
+    let udalost = null;
+    if(!predSada && splnena(sada)) udalost = {typ:"oslava", sada:si};
+    if(!predVse && s.sady.every(splnena)) udalost = {typ:"velka"};
+    return {s, udalost};
+  }
+  function vse(s, si){ const sada=s.sady[si]; for(let i=0;i<sada.aktivni;i++) sada.stav[i]=true; s.zbyvaS=s.casovacMin*60;
+    return s.sady.every(splnena) ? {typ:"velka"} : {typ:"oslava", sada:si}; }
+  function vynulovat(s, si){ s.sady[si].stav.fill(false); }
+  function zhasnout(s){ s.sady.forEach(x=>x.stav.fill(false)); }
+  function setRezim(s, r){ s.rezim=r; s.sady.forEach(x=>{ x.aktivni=Math.min(x.aktivni, maxPuku(s)); }); }
+  function tick(s){ if(s.sady.some(x=>x.stav.some(Boolean))){ s.zbyvaS--; if(s.zbyvaS<=0){ zhasnout(s); s.zbyvaS=s.casovacMin*60; return true; } } return false; }
+  return {init, toggle, vse, vynulovat, zhasnout, setRezim, tick, splnena, maxPuku};
+})();
+
+// ---------- Stránka ----------
+let S = Model.init();
+const variants = ["A","B","C"];
+const names = {A:"Dva sloupce", B:"Po dětech, seznam", C:"Jako na zdi"};
+let variant = new URLSearchParams(location.search).get("variant") || "A";
+if(!variants.includes(variant)) variant = "A";
+let bTab = 0, flash = null;
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const done = sada => sada.stav.slice(0,sada.aktivni).filter(Boolean).length;
+
+function toast(t){ const el=$("toast"); el.textContent=t; el.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display="none",1800); }
+function handle(u){ if(!u) return; flash=u; if(u.typ==="velka") toast("🎉 Velká oslava! Všichni oblečení"); else toast("🎉 "+S.sady[u.sada].jmeno+" má hotovo!"); setTimeout(()=>{flash=null; render();},1600); }
+const celeb = si => flash && (flash.typ==="velka" || flash.sada===si) ? " celebrate" : "";
+
+function viewA(){
+  return `<div class="A-cols">${S.sady.map((sada,si)=>`
+    <section class="A-col${celeb(si)}" style="--c:${sada.barva}">
+      <h2>${esc(sada.jmeno)}</h2><div class="count">${done(sada)} / ${sada.aktivni} hotovo</div>
+      ${sada.kusy.slice(0,sada.aktivni).map((k,i)=>`
+        <button class="A-puk${sada.stav[i]?" on":""}" data-act="t" data-s="${si}" data-i="${i}">
+          <span class="e">${esc(k.e)}</span><span class="n">${esc(k.n)}</span></button>`).join("")}
+      <div class="row"><button class="btn" data-act="vse" data-s="${si}">Vše ✓</button><button class="btn ghost" data-act="nul" data-s="${si}">Vynulovat</button></div>
+    </section>`).join("")}</div>
+    <div class="row A-global"><button class="btn" data-act="zh">Zhasnout vše</button><button class="btn" data-act="osl">🎉 Oslava</button></div>`;
+}
+
+function viewB(){
+  const sada = S.sady[bTab], o = S.sady[1-bTab];
+  return `<div class="B-tabs">${S.sady.map((x,si)=>`<button class="B-tab${si===bTab?" act":""}" style="--c:${x.barva}" data-act="tab" data-s="${si}">${esc(x.jmeno)} ${done(x)}/${x.aktivni}</button>`).join("")}</div>
+    <div class="${celeb(bTab).trim()}" style="--c:${sada.barva}">
+      <div class="row" style="justify-content:space-between"><b>${esc(sada.jmeno)}</b><span class="muted">${done(sada)} z ${sada.aktivni}</span></div>
+      <div class="B-prog"><i style="width:${100*done(sada)/sada.aktivni}%"></i></div>
+      <div class="B-list">${sada.kusy.slice(0,sada.aktivni).map((k,i)=>`
+        <button class="B-item${sada.stav[i]?" on":""}" data-act="t" data-s="${bTab}" data-i="${i}">
+          <span class="e">${esc(k.e)}</span><span class="n">${esc(k.n)}</span><span class="B-sw"></span></button>`).join("")}</div>
+      <div class="row"><button class="btn primary" data-act="vse" data-s="${bTab}">Vše splněno</button><button class="btn ghost" data-act="nul" data-s="${bTab}">Vynulovat</button></div>
+    </div>
+    <h3 class="muted" style="font-size:13px;margin:22px 0 8px">Celý panel</h3>
+    <div class="B-other" style="--c:${o.barva}"><span>${esc(o.jmeno)}: ${o.kusy.slice(0,o.aktivni).map((k,i)=>o.stav[i]?esc(k.e):"<span style='opacity:.25'>"+esc(k.e)+"</span>").join(" ")}</span><button class="btn" data-act="tab" data-s="${1-bTab}">Otevřít</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="zh">Zhasnout vše</button><button class="btn" data-act="osl">🎉 Oslava</button></div>`;
+}
+
+function viewC(){
+  const puk = (sada,si,i) => { const k=sada.kusy[i]; return `<button class="C-puk${sada.stav[i]?" on":""}" data-act="t" data-s="${si}" data-i="${i}">
+      <span class="d">${esc(k.e)}</span><span class="hook"></span><small>${esc(k.n)}</small></button>`; };
+  const col = (sada,si) => {
+    const idx=[...Array(sada.aktivni).keys()];
+    const boty=idx.filter(i=>sada.kusy[i].n==="Boty"), hor=idx.filter(i=>sada.kusy[i].n!=="Boty");
+    return `<div class="${celeb(si).trim()}" style="--c:${sada.barva}"><div class="C-name">${esc(sada.jmeno)} · ${done(sada)}/${sada.aktivni}</div>
+      <div class="C-rows">${hor.map(i=>puk(sada,si,i)).join("")}</div>
+      <div class="C-rows C-boots">${boty.map(i=>puk(sada,si,i)).join("")}</div></div>`;
+  };
+  return `<div class="C-wall"><h3>Panel na zdi</h3><div class="C-sets">${col(S.sady[0],0)}<div class="C-sep"></div>${col(S.sady[1],1)}</div></div>
+    <div class="C-bar">
+      <button class="btn" data-act="vse" data-s="0"><b>✓</b>${esc(S.sady[0].jmeno)}</button>
+      <button class="btn" data-act="vse" data-s="1"><b>✓</b>${esc(S.sady[1].jmeno)}</button>
+      <button class="btn" data-act="zh"><b>⏻</b>Zhasnout</button>
+      <button class="btn" data-act="osl"><b>🎉</b>Oslava</button>
+    </div>`;
+}
+
+function settings(){
+  const max = Model.maxPuku(S);
+  return `<h2>Nastavení</h2>
+    <h3>Panel</h3>
+    <div class="field"><span>Režim</span><div class="seg">
+      <button class="${S.rezim==="jednobarevny"?"act":""}" data-set="rezim" data-v="jednobarevny">Jednobarevný</button>
+      <button class="${S.rezim==="barevny"?"act":""}" data-set="rezim" data-v="barevny">Barevný</button></div></div>
+    <div class="field"><span>Zhasnout po (min)</span><input type="number" min="1" max="60" value="${S.casovacMin}" data-set="casovac"></div>
+    ${S.rezim==="barevny"?`
+      <div class="field"><span>LED na puk</span><input type="number" min="1" max="10" value="${S.ledNaPuk}" data-set="led"></div>
+      <div class="field"><span>Jas</span><input type="range" min="5" max="100" value="${S.jas}" data-set="jas"></div>`:""}
+    ${S.sady.map((sada,si)=>`
+      <h3>Sada ${si+1}</h3>
+      <div class="field"><span>Jméno</span><input value="${esc(sada.jmeno)}" data-set="jmeno" data-s="${si}"></div>
+      <div class="field"><span>Počet puků (max ${max})</span><input type="number" min="1" max="${max}" value="${sada.aktivni}" data-set="aktivni" data-s="${si}"></div>
+      ${S.rezim==="barevny"?`<div class="field"><span>Barva „Splněno“</span><input type="color" value="${sada.barva}" data-set="barva" data-s="${si}"></div>`:""}
+      ${sada.kusy.slice(0,sada.aktivni).map((k,i)=>`<div class="kus"><input class="emoji" value="${esc(k.e)}" data-set="ke" data-s="${si}" data-i="${i}"><input class="name" value="${esc(k.n)}" data-set="kn" data-s="${si}" data-i="${i}"></div>`).join("")}
+    `).join("")}
+    ${S.rezim==="jednobarevny"?`<div class="note">Jednobarevný režim svítí bíle; v aplikaci má každé dítě svou barvu jen pro přehlednost.</div>`:""}
+    <div class="row" style="margin-top:18px"><button class="btn primary" data-act="close">Hotovo</button></div>`;
+}
+
+function render(){
+  $("app").innerHTML = ({A:viewA,B:viewB,C:viewC})[variant]();
+  const m=Math.floor(S.zbyvaS/60), s=String(S.zbyvaS%60).padStart(2,"0");
+  $("timer").textContent = S.sady.some(x=>x.stav.some(Boolean)) ? `Zhasne za ${m}:${s}` : "Vše zhasnuto";
+  $("vlabel").textContent = `${variant} (${names[variant]})`;
+  $("state").textContent = "Stav prototypu: režim="+S.rezim+", časovač="+S.casovacMin+" min, "+
+    S.sady.map(x=>x.jmeno+" "+x.stav.slice(0,x.aktivni).map(b=>b?"●":"○").join("")).join(" | ");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const si=+b.dataset.s, i=+b.dataset.i;
+  switch(b.dataset.act){
+    case "t": handle(Model.toggle(S,si,i).udalost); break;
+    case "vse": handle(Model.vse(S,si)); break;
+    case "nul": Model.vynulovat(S,si); break;
+    case "zh": Model.zhasnout(S); break;
+    case "osl": handle({typ:"velka"}); break;
+    case "tab": bTab=si; break;
+    case "close": $("sheetBg").style.display="none"; break;
+  }
+  render();
+});
+$("openSettings").addEventListener("click", ()=>{ $("sheet").innerHTML=settings(); $("sheetBg").style.display="block"; });
+$("sheetBg").addEventListener("click", e=>{ if(e.target.id==="sheetBg") $("sheetBg").style.display="none"; });
+$("sheet").addEventListener("click", e=>{ const b=e.target.closest("[data-set=rezim]"); if(b){ Model.setRezim(S,b.dataset.v); $("sheet").innerHTML=settings(); render(); } });
+$("sheet").addEventListener("change", e=>{
+  const t=e.target, si=+t.dataset.s, i=+t.dataset.i, v=t.value;
+  switch(t.dataset.set){
+    case "casovac": S.casovacMin=Math.max(1,+v||5); S.zbyvaS=S.casovacMin*60; break;
+    case "led": S.ledNaPuk=+v||3; break;
+    case "jas": S.jas=+v; break;
+    case "jmeno": S.sady[si].jmeno=v||"Dítě"; break;
+    case "aktivni": S.sady[si].aktivni=Math.min(Model.maxPuku(S),Math.max(1,+v||1)); break;
+    case "barva": S.sady[si].barva=v; break;
+    case "ke": S.sady[si].kusy[i].e=v; break;
+    case "kn": S.sady[si].kusy[i].n=v; break;
+  }
+  $("sheet").innerHTML=settings(); render();
+});
+
+function go(d){ variant = variants[(variants.indexOf(variant)+d+variants.length)%variants.length];
+  const u=new URL(location.href); u.searchParams.set("variant",variant); history.replaceState(null,"",u); render(); }
+$("prev").addEventListener("click",()=>go(-1));
+$("next").addEventListener("click",()=>go(1));
+document.addEventListener("keydown", e=>{ if(e.target.closest("input,textarea,[contenteditable]")) return;
+  if(e.key==="ArrowLeft") go(-1); if(e.key==="ArrowRight") go(1); });
+setInterval(()=>{ if(Model.tick(S)) toast("Po nečinnosti zhasnuto"); render(); }, 1000);
+render();
+</script>
+</body>
+</html>
