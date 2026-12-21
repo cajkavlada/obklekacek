@@ -1,0 +1,13 @@
+# PlatformIO / Arduino
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+*.bin
+*.elf
+
+# Editory a OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
