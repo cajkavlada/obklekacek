@@ -34,9 +34,20 @@ PlatformIO dělá totéž co Arduino IDE, jen jako rozšíření editoru VS Code
 
 ### 2. Otevření projektu
 
-1. Na stránce repozitáře klikni na **Code → Download ZIP** a ZIP rozbal, nejlépe do krátké cesty bez diakritiky, třeba `C:\oblekacek`. Kdo používá git, může repozitář naklonovat.
+1. Pokud projekt na počítači ještě nemáš, nainstaluj [Git pro Windows](https://git-scm.com/download/win), restartuj VS Code, zmáčkni `Ctrl+Shift+P`, zvol **Git: Clone** a vlož `https://github.com/cajkavlada/obklekacek.git`. Ulož ho nejlépe do krátké cesty bez diakritiky.
 2. Ve VS Code dej **File → Open Folder** a vyber složku, ve které je přímo soubor `platformio.ini`.
 3. Na dotaz, jestli autorům složky věříš, odpověz **Yes**.
+
+Novou verzi si později stáhneš ve VS Code přes `Ctrl+Shift+P` → **Git: Pull**, nebo v terminálu příkazem `git pull`.
+
+Verzi, která ještě není sloučená do `main`, vyzkoušíš v terminálu (**Terminal → New Terminal**) takto:
+
+```
+git fetch
+git checkout nazev-vetve
+```
+
+Zpátky se vrátíš přes `git checkout main` a `git pull`.
 
 ### 3. Ovladač USB
 
