@@ -1,0 +1,25 @@
+name: Firmware
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - name: Testy logiky
+        run: pio test -e testy
+      - name: Sestavení firmwaru
+        run: pio run

@@ -7,4 +7,76 @@ Nástěnný „oblékací panel“ pro děti: 8 háčků na oblečení, nad kaž
 
 ## Stav
 
-Plánování. Kód zatím není.
+Kostra firmwaru: jedno tlačítko přepíná jednu LED. Další kroky jsou v GitHub Issues.
+
+## Zapojení na nepájivém poli
+
+| Součástka | Odkud | Kam |
+|---|---|---|
+| Tlačítko A1 | GPIO 32 (na desce `D32`) | GND |
+| LED A1 | GPIO 23 (`D23`) přes odpor 220 Ω do delší nožičky | kratší nožička na GND |
+
+- Zapojuj s odpojeným USB kabelem.
+- Tlačítko ze sady má čtyři nožičky, po dvou trvale spojené. Použij dvě **úhlopříčně** proti sobě, pak zapojení sedí vždy.
+- Tlačítko nepotřebuje žádný odpor, stará se o něj firmware.
+
+Všechny piny pro oba režimy jsou v [include/piny.h](include/piny.h).
+
+## Nahrání do ESP32 z Windows
+
+PlatformIO dělá totéž co Arduino IDE, jen jako rozšíření editoru VS Code. Desku ani knihovny nevybíráš ručně, všechno je v souboru `platformio.ini`.
+
+### 1. Instalace (jen jednou)
+
+1. Nainstaluj [Visual Studio Code](https://code.visualstudio.com/).
+2. Ve VS Code klikni vlevo na ikonu čtyř kostiček (Extensions), vyhledej **PlatformIO IDE** a dej **Install**.
+3. Počkej, až se instalace dokončí, a restartuj VS Code. Vlevo přibude ikona mravence (PlatformIO).
+
+### 2. Otevření projektu
+
+1. Na stránce repozitáře klikni na **Code → Download ZIP** a ZIP rozbal, nejlépe do krátké cesty bez diakritiky, třeba `C:\oblekacek`. Kdo používá git, může repozitář naklonovat.
+2. Ve VS Code dej **File → Open Folder** a vyber složku, ve které je přímo soubor `platformio.ini`.
+3. Na dotaz, jestli autorům složky věříš, odpověz **Yes**.
+
+### 3. Ovladač USB
+
+1. Připoj ESP32 USB kabelem. Musí být datový, některé kabely jen nabíjejí.
+2. Otevři **Správce zařízení** (pravé tlačítko na Start) a rozbal **Porty (COM a LPT)**.
+3. Když tam je `CP210x` nebo `CH340` s číslem, třeba `COM5`, ovladač už máš.
+4. Když tam není, nainstaluj ovladač podle čipu u USB konektoru na desce:
+   - **CP2102**: [CP210x od Silicon Labs](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers?tab=downloads)
+   - **CH340**: [CH341SER od WCH](https://www.wch-ic.com/downloads/CH341SER_EXE.html)
+
+### 4. Nahrání
+
+Tlačítka jsou na modré liště úplně dole ve VS Code:
+
+| Tlačítko | Co dělá | V Arduino IDE |
+|---|---|---|
+| ✓ | sestaví firmware | Ověřit |
+| → | sestaví a nahraje do ESP32 | Nahrát |
+| zástrčka | otevře sériovou linku | Sériový monitor |
+
+1. Klikni na **→**. Poprvé se stahují nástroje pro ESP32, takže to trvá déle.
+2. Když se vypisuje `Connecting....` a nahrávání nezačne, podrž na desce tlačítko **BOOT**, dokud se nerozběhne.
+3. Po hlášce `SUCCESS` klikni na zástrčku a zmáčkni tlačítko na poli. LED se přepne a vypíše se `Puk A1: Splněno` nebo `Puk A1: Nesplněno`.
+
+### Když to nejde
+
+- **Port se nenašel**: zkus jiný kabel a zkontroluj krok 3.
+- **Port je obsazený (Access is denied)**: zavři sériový monitor, i ten v Arduino IDE.
+- **LED nesvítí, ale výpis se mění**: LED je nejspíš obráceně, prohoď její nožičky.
+- **Výpis se nemění**: tlačítko nemá spojení s `D32` nebo `GND`, zkontroluj úhlopříčné nožičky.
+
+## Příkazová řádka
+
+Ve VS Code otevřeš terminál s příkazem `pio` přes ikonu mravence → **Miscellaneous → PlatformIO Core CLI**.
+
+| Příkaz | Co dělá |
+|---|---|
+| `pio run` | sestaví firmware |
+| `pio run -t upload` | sestaví a nahraje |
+| `pio device monitor` | sériový monitor |
+| `pio test -e testy` | testy logiky na počítači bez ESP32 (na Windows potřebují navíc překladač `gcc`) |
+
+Testy i sestavení běží na GitHubu samy při každém pushi.
