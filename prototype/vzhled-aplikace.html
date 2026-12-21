@@ -2,8 +2,9 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PROTOTYP – Oblékáček, vzhled aplikace</title>
+<meta name="claude:search" content="Klikací prototyp mobilní webové aplikace pro dětský oblékací panel. Ve třech variantách rozložení se přepínají svítící tlačítka kusů oblečení dvou dětí, spouští oslava a upravuje nastavení. Tmavé rozhraní s kulatými tlačítky s emoji.">
 <!--
   PROTOTYP, zahodit. Otázka: jak má vypadat webová aplikace Oblékáčku na mobilu?
   Tři strukturálně odlišné varianty, přepínání ?variant=A|B|C, šipky dole nebo ← →.
@@ -172,7 +173,7 @@ const Model = (() => {
 let S = Model.init();
 const variants = ["A","B","C"];
 const names = {A:"Dva sloupce", B:"Po dětech, seznam", C:"Jako na zdi"};
-let variant = new URLSearchParams(location.search).get("variant") || "A";
+let variant = "A"; try{ variant = new URLSearchParams(location.search).get("variant") || "A"; }catch(e){}
 if(!variants.includes(variant)) variant = "A";
 let bTab = 0, flash = null;
 
@@ -295,7 +296,7 @@ $("sheet").addEventListener("change", e=>{
 });
 
 function go(d){ variant = variants[(variants.indexOf(variant)+d+variants.length)%variants.length];
-  const u=new URL(location.href); u.searchParams.set("variant",variant); history.replaceState(null,"",u); render(); }
+  try{ const u=new URL(location.href); u.searchParams.set("variant",variant); history.replaceState(null,"",u); }catch(e){} render(); }
 $("prev").addEventListener("click",()=>go(-1));
 $("next").addEventListener("click",()=>go(1));
 document.addEventListener("keydown", e=>{ if(e.target.closest("input,textarea,[contenteditable]")) return;
