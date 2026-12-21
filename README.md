@@ -11,13 +11,25 @@ Kostra firmwaru: jedno tlačítko přepíná jednu LED. Další kroky jsou v Git
 
 ## Zapojení na nepájivém poli
 
-| Součástka | Odkud | Kam |
-|---|---|---|
-| Tlačítko A1 | GPIO 32 (na desce `D32`) | GND |
-| LED A1 | GPIO 23 (`D23`) přes odpor 220 Ω do delší nožičky | kratší nožička na GND |
+![Zapojení tlačítka a LED na nepájivém poli](docs/zapojeni/tlacitko-a-led.png)
 
-- Zapojuj s odpojeným USB kabelem.
-- Tlačítko ze sady má čtyři nožičky, po dvou trvale spojené. Použij dvě **úhlopříčně** proti sobě, pak zapojení sedí vždy.
+Potřebuješ: ESP32, nepájivé pole, jedno tlačítko, jednu LED, odpor 220 Ω a 4 vodiče. Odpor poznáš podle proužků: červená, červená, hnědá, nebo červená, červená, černá, černá (poslední proužek je tolerance).
+
+Zapojuj s odpojeným USB kabelem. Pět děr vedle sebe v jednom řádku (a–e nebo f–j) je uvnitř pole spojených.
+
+| Co | Kam |
+|---|---|
+| Tlačítko, přes střední drážku | e3, e5, f3, f5 |
+| Odpor 220 Ω | a10 a a14 |
+| LED, **delší** nožička | c14 |
+| LED, **kratší** nožička | c15 |
+| Vodič 1 | `D32` na ESP32 → a3 |
+| Vodič 2 | `D23` na ESP32 → b10 |
+| Vodič 3 | `GND` na ESP32 → j5 |
+| Vodič 4 | e15 → h5 |
+
+- Piny na ESP32 hledej podle potisku na desce, pořadí se může u různých desek lišit.
+- ESP32 může ležet vedle pole a vodiče se zdířkou na konci nasuneš přímo na piny. Když je ESP32 zapíchnuté v poli, zapíchni vodič do volné díry ve stejném řádku jako pin a pro součástky použij druhé pole.
 - Tlačítko nepotřebuje žádný odpor, stará se o něj firmware.
 
 Všechny piny pro oba režimy jsou v [include/piny.h](include/piny.h).
@@ -60,7 +72,7 @@ Zpátky se vrátíš přes `git checkout main` a `git pull`.
 
 ### 4. Nahrání
 
-Tlačítka jsou na modré liště úplně dole ve VS Code:
+Tlačítka jsou na liště úplně dole ve VS Code:
 
 | Tlačítko | Co dělá | V Arduino IDE |
 |---|---|---|
@@ -74,10 +86,11 @@ Tlačítka jsou na modré liště úplně dole ve VS Code:
 
 ### Když to nejde
 
+- **Dole na liště není šipka →**: otevřená složka neobsahuje `platformio.ini`. Otevři správnou složku nebo větev, pak `Ctrl+Shift+P` → **Developer: Reload Window**.
 - **Port se nenašel**: zkus jiný kabel a zkontroluj krok 3.
 - **Port je obsazený (Access is denied)**: zavři sériový monitor, i ten v Arduino IDE.
 - **LED nesvítí, ale výpis se mění**: LED je nejspíš obráceně, prohoď její nožičky.
-- **Výpis se nemění**: tlačítko nemá spojení s `D32` nebo `GND`, zkontroluj úhlopříčné nožičky.
+- **Výpis se nemění**: tlačítko nemá spojení s `D32` nebo `GND`, zkontroluj vodiče 1 a 3.
 
 ## Příkazová řádka
 
