@@ -27,6 +27,23 @@ Panel *panel = nullptr;
 bool sluzbyBezi = false;
 bool pripojeno = false;
 
+// Výchozí jména a kusy. Měnit půjdou až v nastavení aplikace (issue #16).
+constexpr char NASTAVENI[] = R"json({"sady":[
+{"id":"a","jmeno":"Dítě 1","barva":"#ff7eb6","puky":[
+{"emoji":"🥾","nazev":"Boty"},{"emoji":"🧥","nazev":"Bunda"},{"emoji":"🧢","nazev":"Čepice"},
+{"emoji":"🧣","nazev":"Šála"},{"emoji":"👕","nazev":"Mikina"}]},
+{"id":"b","jmeno":"Dítě 2","barva":"#5aa9ff","puky":[
+{"emoji":"🥾","nazev":"Boty"},{"emoji":"🧥","nazev":"Bunda"},{"emoji":"🧢","nazev":"Čepice"},
+{"emoji":"🧣","nazev":"Šála"},{"emoji":"👕","nazev":"Mikina"}]}]})json";
+
+const char *nazevOslavy(Panel::Oslava oslava) {
+  switch (oslava) {
+    case Panel::Oslava::Sady: return "sady";
+    case Panel::Oslava::Velka: return "velka";
+    default: return "zadna";
+  }
+}
+
 void posliStav() {
   const uint32_t ted = millis();
   String json = "{\"zbyvaS\":" + String((panel->zbyvaMs(ted) + 999) / 1000) + ",\"sady\":[";
@@ -34,6 +51,8 @@ void posliStav() {
     if (s > 0) json += ',';
     json += "{\"id\":\"";
     json += static_cast<char>('a' + s);
+    json += "\",\"oslava\":\"";
+    json += nazevOslavy(panel->oslava(s));
     json += "\",\"puky\":[";
     for (uint8_t p = 0; p < panel->pocetPuku(s); p++) {
       if (p > 0) json += ',';
@@ -50,22 +69,42 @@ void posliNenalezeno() {
   server.send(404, "application/json", "{\"chyba\":\"nenalezeno\"}");
 }
 
-// POST /puk/{sada}/{i}/toggle, sada je a nebo b, puky se číslují od 1.
-void prepniZProhlizece() {
+// Číslo sady z adresy (a = 0, b = 1). Neplatná hodnota dá Panel::SAD, kterou Panel odmítne.
+uint8_t sadaZAdresy() {
   const String sada = server.pathArg(0);
-  const String puk = server.pathArg(1);
-  const bool platne = sada.length() == 1 && sada[0] >= 'a' && puk.length() == 1 && puk[0] >= '1' && puk[0] <= '9';
-  if (!platne || !panel->prepni(sada[0] - 'a', puk[0] - '1', millis())) {
+  return sada == "a" ? 0 : sada == "b" ? 1 : Panel::SAD;
+}
+
+void odpovez(bool provedeno) {
+  if (provedeno) {
+    posliStav();
+  } else {
     posliNenalezeno();
-    return;
   }
-  posliStav();
+}
+
+// Puky se v adrese číslují od 1.
+void prepniZAplikace() {
+  const String puk = server.pathArg(1);
+  const bool platny = puk.length() == 1 && puk[0] >= '1' && puk[0] <= '9';
+  odpovez(platny && panel->prepni(sadaZAdresy(), puk[0] - '1', millis()));
 }
 
 void spustSluzby() {
   server.on("/", HTTP_GET, [] { server.send(200, "text/html; charset=utf-8", STRANKA); });
   server.on("/status", HTTP_GET, posliStav);
-  server.on(UriBraces("/puk/{}/{}/toggle"), HTTP_POST, prepniZProhlizece);
+  server.on("/nastaveni", HTTP_GET, [] { server.send(200, "application/json", NASTAVENI); });
+  server.on(UriBraces("/puk/{}/{}/toggle"), HTTP_POST, prepniZAplikace);
+  server.on(UriBraces("/sada/{}/vse"), HTTP_POST, [] { odpovez(panel->splnVse(sadaZAdresy(), millis())); });
+  server.on(UriBraces("/sada/{}/vynulovat"), HTTP_POST, [] { odpovez(panel->vynulujSadu(sadaZAdresy())); });
+  server.on("/zhasnout", HTTP_POST, [] {
+    panel->zhasni();
+    posliStav();
+  });
+  server.on("/oslava", HTTP_POST, [] {
+    panel->spustVelkouOslavu(millis());
+    posliStav();
+  });
   server.onNotFound(posliNenalezeno);
   server.begin();
 

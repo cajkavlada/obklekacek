@@ -97,6 +97,34 @@ static void test_preteceni_millis() {
   TEST_ASSERT_FALSE(p.jeSplneno(A, 0));
 }
 
+static void test_akce_z_aplikace() {
+  Panel p(PUKU, DOBA);
+  TEST_ASSERT_TRUE(p.splnVse(A, 0));
+  TEST_ASSERT_TRUE(p.oslava(A) == Panel::Oslava::Sady);
+  TEST_ASSERT_EQUAL(DOBA, p.zbyvaMs(0));
+  TEST_ASSERT_TRUE(p.splnVse(B, 100));
+  TEST_ASSERT_TRUE(p.oslava(A) == Panel::Oslava::Velka);
+  TEST_ASSERT_TRUE(p.vynulujSadu(A));
+  TEST_ASSERT_EQUAL(0, svitiCelkem(p, A, 200));
+  TEST_ASSERT_EQUAL(PUKU, svitiCelkem(p, B, 200));
+  p.zhasni();
+  TEST_ASSERT_EQUAL(0, svitiCelkem(p, B, 200));
+  TEST_ASSERT_EQUAL(0, p.zbyvaMs(200));
+  TEST_ASSERT_FALSE(p.splnVse(2, 0));
+  TEST_ASSERT_FALSE(p.vynulujSadu(2));
+}
+
+static void test_zkusebni_oslava_nemeni_stav() {
+  Panel p(PUKU, DOBA);
+  p.prepni(A, 1, 0);
+  p.spustVelkouOslavu(100);
+  TEST_ASSERT_TRUE(p.oslava(B) == Panel::Oslava::Velka);
+  const uint32_t konec = 100 + Panel::VELKA_OSLAVA_MS;
+  p.aktualizuj(konec);
+  TEST_ASSERT_EQUAL(1, svitiCelkem(p, A, konec));
+  TEST_ASSERT_EQUAL(0, svitiCelkem(p, B, konec));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_stisk_prepina_jen_svuj_puk);
@@ -106,5 +134,7 @@ int main() {
   RUN_TEST(test_stisk_behem_oslavy_ji_ukonci);
   RUN_TEST(test_zhasnuti_po_case_a_prodlouzeni_stiskem);
   RUN_TEST(test_preteceni_millis);
+  RUN_TEST(test_akce_z_aplikace);
+  RUN_TEST(test_zkusebni_oslava_nemeni_stav);
   return UNITY_END();
 }

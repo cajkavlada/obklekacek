@@ -7,7 +7,7 @@ Nástěnný „oblékací panel“ pro děti: 8 háčků na oblečení, nad kaž
 
 ## Stav
 
-Dvě sady po pěti pucích na nepájivém poli s oslavami a zhasnutím po 5 minutách, panel je na domácí Wi-Fi jako `http://oblekacek.local/`. Další kroky jsou v GitHub Issues.
+Dvě sady po pěti pucích na nepájivém poli s oslavami a zhasnutím po 5 minutách, aplikace pro mobil je na domácí Wi-Fi jako `http://oblekacek.local/`. Další kroky jsou v GitHub Issues.
 
 ## Zapojení na nepájivém poli
 
@@ -65,6 +65,8 @@ Zapojuj s odpojeným USB kabelem. Pět děr vedle sebe v jednom řádku (a–e n
 - Piny na ESP32 hledej podle potisku na desce, pořadí se může u různých desek lišit.
 - ESP32 může ležet vedle pole a vodiče se zdířkou na konci nasuneš přímo na piny. Když je ESP32 zapíchnuté v poli, zapíchni vodič do volné díry ve stejném řádku jako pin a pro součástky použij druhé pole.
 - Tlačítko nepotřebuje žádný odpor, stará se o něj firmware.
+
+Úprava koupeného puku a jeho zapojení místo tlačítka a LED: [docs/navody/puk-jednobarevny.md](docs/navody/puk-jednobarevny.md)
 
 Všechny piny pro oba režimy jsou v [include/piny.h](include/piny.h).
 
@@ -145,6 +147,11 @@ Tlačítko **→** dole dál nahrává přes USB.
 |---|---|
 | `GET /status` | stav puků a sekundy do zhasnutí v JSON |
 | `POST /puk/{sada}/{i}/toggle` | přepne puk, sada je `a` nebo `b`, puky se číslují od 1 |
+| `POST /sada/{sada}/vse` | celá sada Splněno, s oslavou |
+| `POST /sada/{sada}/vynulovat` | celá sada Nesplněno |
+| `POST /zhasnout` | celý panel Nesplněno |
+| `POST /oslava` | zkušební velká oslava, stav puků nezmění |
+| `GET /nastaveni` | jména, barvy a kusy v JSON, zatím pevně dané |
 
 ### Když to nejde
 
