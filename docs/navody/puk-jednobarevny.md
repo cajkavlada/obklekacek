@@ -1,102 +1,82 @@
 # Úprava jednobarevného puku
 
-Cíl: tlačítko v puku čte ESP32 a světlo v puku spíná ESP32. Z puku povedou 4 vodiče: `SW`, `LED`, `+V` a `GND`.
+Do puku se připájí **jen 4 vodiče** na 4 místa. Nic dalšího se nepájí. Dvě z těch míst jsou velké kapky cínu u baterií, zbylá dvě mají asi milimetr.
 
-Zapojení desky je odhadnuté z fotky, proto se nejdřív měří a teprve potom pájí. Vezmi puk, kterého je nejméně škoda, dva z dvanácti jsou navíc.
+![Čtyři místa, kam se pájí vodiče](../zapojeni/puk-4-spoje.jpg)
 
-## Co si připravit
+| Vodič | Kam | K čemu je |
+|---|---|---|
+| 1 červený | velká kapka `BT+` | napájení |
+| 2 černý | velká kapka `BT−` | zem (GND) |
+| 3 modrý | jedna nožička spínače | ESP32 pozná stisk |
+| 4 žlutý | spodní konec malého odporu nad čipem | ESP32 rozsvítí světlo |
 
-- multimetr, páječku s tenkým hrotem (350 °C), cín, tavidlo, pinzetu, ostrý nůž
-- 4 tenké vodiče dlouhé asi 20 cm, nejlépe modrý, žlutý, červený a černý
-- odpory 100 Ω (hnědá, černá, hnědá), 1 kΩ (hnědá, černá, červená) a 10 kΩ (hnědá, černá, oranžová). U pětiproužkových jsou to: hnědá, černá, černá, **černá** (100 Ω), **hnědá** (1 kΩ), **červená** (10 kΩ).
+Čip se jen odřízne nožem. Místo **T** slouží jen k měření.
 
-## Mapa součástek
+Vezmi puk, kterého je nejméně škoda, dva z dvanácti jsou navíc. Postupuj po krocích, po každém se dá přestat.
 
-![Popsané součástky na desce puku](../zapojeni/puk-soucastky.jpg)
+## Krok 1: dvě měření, bez pájení
 
-Drž desku tak, aby `BT+` bylo vpravo nahoře a `BT−` vlevo dole, stejně jako na fotce.
+Multimetr umí **pípnout, když jsou dvě místa vodivě spojená**. Nic jiného teď nepotřebuješ.
 
-| Značka | Co to je |
-|---|---|
-| S1–S4 | čtyři nožičky spínače |
-| T1, T2, T3 | nožičky tranzistoru, který spíná světlo. T3 je ta samotná vlevo. |
-| R1 | nejspíš odpor, který omezuje proud do LED |
-| R2 | odpor mezi čipem a tranzistorem |
-| ČIP | šestinohý čip, ten se odstraní |
-| P1 | levá horní nožička čipu, nejspíš vede přes R2 k T1 |
-
-## Část 1: měření (nic se nepájí)
-
-Zapisuj si výsledky do tabulky na konci téhle části.
-
-### S bateriemi
-
-1. **Napětí.** Multimetr na `V⎓` (rozsah 20 V), černý kabel v `COM`, červený v `VΩ`. Černý hrot na `BT−`, červený na `BT+`. Zapiš napětí a počet baterií.
-2. **Proud.** Červený kabel přendej do zdířky `10A` a přepni na `A⎓` 10 A. Jeden konec jedné baterie odděl od kontaktu kouskem papíru a hroty se dotkni baterie a kontaktu, takže proud teče přes multimetr. Rozsviť puk a zapiš proud, například `0,08 A`.
-3. **Hned vrať červený kabel do `VΩ`.** V proudové zdířce by další měření napětí udělalo zkrat.
-
-### Bez baterií
-
-Vyndej baterie. Multimetr na pípák (značka reproduktoru nebo vlnek).
-
-4. **Spínač.** Černý hrot drž na `BT−` a červeným zkus postupně S1 až S4 bez stisku. Zapiš, které pípají. Potom zkus totéž s černým hrotem na `BT+`.
-5. **Druhý pól spínače.** Hrot dej na nožičku, která v kroku 4 nepípala, druhý na `BT−` a zmáčkni spínač. Má pípnout jen při stisku.
-6. **Tranzistor.** Zkus, jestli T2 pípá proti `BT−`, a potom, jestli pípá proti `BT+`.
-7. **Odpory.** Přepni na `Ω` (rozsah 200 Ω) a změř R1 z jednoho konce na druhý. Potom na rozsahu 20 kΩ změř odpor mezi P1 a T1.
-
-### Výsledky
-
-| Měření | Výsledek |
-|---|---|
-| Počet baterií a napětí | |
-| Proud při svícení | |
-| Nožičky spínače, které pípají na `BT−` / na `BT+` | |
-| Druhý pól při stisku pípne na `BT−` | ano / ne |
-| T2 pípá na | `BT−` / `BT+` / nic |
-| R1 | |
-| P1–T1 | |
-
-### Co z toho plyne
+1. Vyndej z puku baterie.
+2. Černý kabel multimetru dej do `COM`, červený do `VΩ`. Kolečko otoč na značku reproduktoru nebo vlnek.
+3. Dotkni se hroty o sebe. Má to pípnout, takže multimetr funguje.
+4. **Spínač:** jeden hrot drž na velké kapce `BT−`. Druhým se postupně dotkni všech čtyř nožiček spínače a zapiš si, které pípnou. Čekám, že dvě pípnou a dvě ne.
+5. **Místo T:** jeden hrot nech na `BT−`, druhým se dotkni místa T. Má to pípnout.
 
 | Co vyšlo | Co dál |
 |---|---|
-| Spínač i T2 pípají na `BT−` | Varianta A, pokračuj částí 2. |
-| T2 pípá na `BT+` | **Nepájej.** Tranzistor by z ESP32 nešel vypnout, použije se tranzistor ze sady (varianta C). |
-| Spínač pípá na `BT+` | **Nepájej a nepřipojuj ESP32.** Do vstupu by šlo napětí baterie. |
-| Cokoliv jiného | **Nepájej** a výsledky pošli do vlákna i s ostrou fotkou desky. |
+| Dvě nožičky spínače pípají a T taky | V pořádku, pokračuj krokem 2. |
+| Cokoliv jiného | Zastav se a napiš, co pípalo. Zapojení bude jiné. |
 
-## Část 2: úprava (varianta A)
+## Krok 2: odříznout čip, bez pájení
 
-Baterie musí být venku.
+1. Ostrým nožem přeřízni všech šest nožiček čipu těsně u černého těla. Tlač kolmo dolů, nejezdi nožem po desce.
+2. Tělo čipu sundej pinzetou. Zbytky nožiček na desce můžou zůstat, jen se nesmí navzájem dotýkat.
 
-1. **Odstraň čip.** Všech šest nožiček opatrně přeřízni nožem těsně u černého těla, tlač kolmo dolů a neujížděj po desce. Tělo sundej pinzetou a zbytky nožiček odpájej. Tranzistor, R1 a R2 nech být.
-2. **Zkontroluj plošky po čipu.** Sousední nesmí být spojené cínem.
-3. **Připájej vodiče.** Plošku i vodič nejdřív pocínuj, pak je spoj krátkým dotykem.
+## Krok 3: zkouška světla, pořád bez pájení
 
-| Vodič | Kam na desce |
-|---|---|
-| `GND` (černý) | `BT−` |
-| `+V` (červený) | `BT+` |
-| `SW` (modrý) | nožička spínače, která bez stisku **nepípala** na `BT−` |
-| `LED` (žlutý) | ploška po P1. Když je moc malá, spodní konec R2. |
+1. Vrať baterie.
+2. Vezmi odpor 1 kΩ (hnědá, černá, červená; pětiproužkový hnědá, černá, černá, hnědá). Jednu jeho nožičku drž na kapce `BT+`, druhou se dotkni místa 4 (žlutý).
+3. Světlo se má rozsvítit. Po oddálení může chvíli svítit dál, to nevadí.
 
-Jestli je deska hliníková, odvádí teplo. Pak pomůže teplota 380 °C a víc tavidla, na jednom místě ale nedrž páječku déle než asi 3 sekundy.
+Když se rozsvítí, úprava bude fungovat a zbývá připájet 4 vodiče. Když ne, zastav se a napiš to.
 
-4. **Zajisti vodiče** kapkou tavného lepidla, aby se neutrhly plošky.
-5. **Přeměř to** bez baterií a bez ESP32:
+## Krok 4: připájet 4 vodiče
+
+Baterie zase vyndej. Páječku nastav na 350 °C.
+
+**Nejdřív trénink:** zkus si připájet kousek drátu na jiné místo desky puku, který je navíc, dokud to nepůjde lehce.
+
+Pro každý vodič:
+
+1. Odizoluj asi 2 mm konce a nanes na něj trochu cínu.
+2. Desku přilep páskou ke stolu a přilep i vodič, aby konec sám ležel na správném místě. Budeš mít volné ruce.
+3. Dej na místo tavidlo a dotkni se ho hrotem s malou kapkou cínu asi na 1 až 2 sekundy. Cín se slije.
+4. Zatáhni jemně za vodič, jestli drží.
+
+Začni velkými kapkami 1 a 2, pak udělej 3 a 4. **Modrý vodič patří na nožičku spínače, která v kroku 1 nepípala.** Na obrázku je vyznačená ta, kde to čekám.
+
+Nakonec vodiče zakápni tavným lepidlem, aby se neutrhly.
+
+## Krok 5: kontrola pípáním
+
+Bez baterií a bez ESP32:
 
 | Mezi čím | Správně |
 |---|---|
-| `+V` a `GND` | nepípá |
-| `SW` a `GND` bez stisku | nepípá |
-| `SW` a `GND` se stiskem | pípá |
-| `SW` a `+V`, bez stisku i se stiskem | nepípá |
-| `LED` a `GND` | nepípá |
-| `LED` a `+V` | nepípá |
+| červený a černý | nepípá |
+| modrý a černý | pípá jen při stisku |
+| modrý a červený | nepípá ani při stisku |
+| žlutý a černý | nepípá |
+| žlutý a červený | nepípá |
 
 Když něco nesedí, puk k ESP32 nepřipojuj.
 
-## Část 3: zapojení na nepájivé pole
+## Krok 6: zapojení na nepájivé pole
+
+Odpory: 1 kΩ (hnědá, černá, červená), 10 kΩ (hnědá, černá, oranžová), 100 Ω (hnědá, černá, hnědá). Pětiproužkové začínají vždy hnědá, černá, černá a čtvrtý proužek je hnědý (1 kΩ), červený (10 kΩ) nebo černý (100 Ω).
 
 Puk nahradí tlačítko A1 a LED A1. Zbytek pole zůstane, jak je. **Odpoj USB.**
 
@@ -119,7 +99,7 @@ Puk nahradí tlačítko A1 a LED A1. Zbytek pole zůstane, jak je. **Odpoj USB.*
 
 4. Zkontroluj, že se vodič z `VIN` nedotýká ničeho jiného. Je na něm 5 V a ostatní piny ESP32 snesou jen 3,3 V.
 
-## Část 4: zkouška
+## Krok 7: zkouška
 
 Firmware se nemění.
 
@@ -128,14 +108,14 @@ Firmware se nemění.
 3. Zmáčkni ho znovu, má zhasnout. Zkus to desetkrát rychle po sobě.
 4. Přepni A1 v aplikaci.
 
-Puk bude svítit slaběji než s bateriemi, protože odpor 100 Ω schválně omezuje proud asi na 20 mA. Jestli má R1 v puku správnou hodnotu, půjde odpor 100 Ω zmenšit nebo vynechat. To se určí podle proudu z kroku 2 v části 1.
+Puk bude svítit slaběji než s bateriemi, protože odpor 100 Ω schválně omezuje proud asi na 20 mA. Jas se doladí, až bude puk fungovat.
 
 ### Když to nejde
 
 | Co se děje | Co zkontrolovat |
 |---|---|
-| Něco se zahřívá nebo je cítit | hned odpoj USB a zopakuj měření z konce části 2 |
-| Puk nesvítí, ale aplikace se mění | vodič `LED` na P1, odpor 1 kΩ, `+V` |
-| Puk svítí pořád | odpor 10 kΩ, sousední plošky po čipu |
+| Něco se zahřívá nebo je cítit | hned odpoj USB a zopakuj krok 5 |
+| Puk nesvítí, ale aplikace se mění | žlutý vodič, odpor 1 kΩ, `+V` |
+| Puk svítí pořád | odpor 10 kΩ, zbytky nožiček čipu se nesmí dotýkat |
 | Stisk nic nedělá | vodič `SW` v `h1`, `GND` v modré liště |
 | ESP32 nenaběhne | odpoj puk; když pak naběhne, je v puku zkrat |
