@@ -7,7 +7,6 @@
 #include <WiFi.h>
 #include <uri/UriBraces.h>
 
-#include "puk.h"
 #include "stranka.h"
 
 #if __has_include("wifi_udaje.h")
@@ -24,13 +23,25 @@ constexpr char NAZEV_V_SITI[] = "oblekacek";
 constexpr uint16_t PORT_WEBU = 80;
 
 WebServer server(PORT_WEBU);
+Panel *panel = nullptr;
 bool sluzbyBezi = false;
 bool pripojeno = false;
 
 void posliStav() {
-  String json = "{\"sady\":[{\"id\":\"a\",\"puky\":[{\"splneno\":";
-  json += jePukSplneny() ? "true" : "false";
-  json += "}]}]}";
+  const uint32_t ted = millis();
+  String json = "{\"zbyvaS\":" + String((panel->zbyvaMs(ted) + 999) / 1000) + ",\"sady\":[";
+  for (uint8_t s = 0; s < Panel::SAD; s++) {
+    if (s > 0) json += ',';
+    json += "{\"id\":\"";
+    json += static_cast<char>('a' + s);
+    json += "\",\"puky\":[";
+    for (uint8_t p = 0; p < panel->pocetPuku(s); p++) {
+      if (p > 0) json += ',';
+      json += panel->jeSplneno(s, p) ? "{\"splneno\":true}" : "{\"splneno\":false}";
+    }
+    json += "]}";
+  }
+  json += "]}";
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "application/json", json);
 }
@@ -39,13 +50,15 @@ void posliNenalezeno() {
   server.send(404, "application/json", "{\"chyba\":\"nenalezeno\"}");
 }
 
+// POST /puk/{sada}/{i}/toggle, sada je a nebo b, puky se číslují od 1.
 void prepniZProhlizece() {
-  // Zatím existuje jen puk 1 sady A.
-  if (server.pathArg(0) != "a" || server.pathArg(1) != "1") {
+  const String sada = server.pathArg(0);
+  const String puk = server.pathArg(1);
+  const bool platne = sada.length() == 1 && sada[0] >= 'a' && puk.length() == 1 && puk[0] >= '1' && puk[0] <= '9';
+  if (!platne || !panel->prepni(sada[0] - 'a', puk[0] - '1', millis())) {
     posliNenalezeno();
     return;
   }
-  prepniPuk();
   posliStav();
 }
 
@@ -66,7 +79,8 @@ void spustSluzby() {
 
 }  // namespace
 
-void pripravSit() {
+void pripravSit(Panel &p) {
+  panel = &p;
   if (strlen(WIFI_JMENO) == 0) {
     Serial.println("Wi-Fi není nastavená, chybí include/wifi_udaje.h.");
     return;

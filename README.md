@@ -7,9 +7,43 @@ Nástěnný „oblékací panel“ pro děti: 8 háčků na oblečení, nad kaž
 
 ## Stav
 
-Jedno tlačítko přepíná jednu LED, panel je na domácí Wi-Fi jako `http://oblekacek.local/`. Další kroky jsou v GitHub Issues.
+Dvě sady po pěti pucích na nepájivém poli s oslavami a zhasnutím po 5 minutách, panel je na domácí Wi-Fi jako `http://oblekacek.local/`. Další kroky jsou v GitHub Issues.
 
 ## Zapojení na nepájivém poli
+
+### Dvě sady: 10 tlačítek a 10 LED
+
+![Zapojení dvou sad na nepájivém poli](docs/zapojeni/dve-sady.png)
+
+Potřebuješ: velké nepájivé pole (63 řádků), 10 tlačítek, 10 LED, 10 odporů 220 Ω, 1 odpor 10 kΩ (hnědá, černá, oranžová, nebo hnědá, černá, černá, červená), 22 vodičů od ESP32 a 10 krátkých propojek.
+
+Zapojuj s odpojeným USB kabelem. ESP32 nech ležet vedle pole.
+
+1. `GND` z ESP32 dej na modrou lištu (−) dole, `3V3` na červenou lištu (+) nahoře.
+2. **Tlačítka** zapíchni přes střední drážku. První nožičky jsou v řádku z tabulky, druhé o dva řádky dál.
+3. Z díry **a** v řádku o dva dál veď propojku na modrou lištu (−).
+4. **LED**: odpor 220 Ω dej přes drážku z **g** do **d**. Delší nožičku LED dej do **a** ve stejném řádku, kratší do modré lišty (−).
+5. Vodiče z ESP32 zapíchni do díry **j** podle tabulky.
+6. **Odpor 10 kΩ** dej z **i37** na červenou lištu (+). Patří jen k tlačítku B5, protože `D34` nemá vnitřní odpor. Bez něj se B5 přepíná samo.
+
+| Puk | Tlačítko: pin → řádek | LED: pin → řádek |
+|---|---|---|
+| A1 | `D32` → 1 | `D23` → 42 |
+| A2 | `D33` → 5 | `D22` → 44 |
+| A3 | `D25` → 9 | `D21` → 46 |
+| A4 | `D26` → 13 | `D19` → 48 |
+| A5 | `D27` → 17 | `D18` → 50 |
+| B1 | `D14` → 21 | `D5` → 52 |
+| B2 | `D13` → 25 | `TX2` (GPIO 17) → 54 |
+| B3 | `D4` → 29 | `RX2` (GPIO 16) → 56 |
+| B4 | `D15` → 33 | `D2` → 58 |
+| B5 | `D34` → 37 | `D12` → 60 |
+
+- **Na `D12` nikdy nedávej odpor na 3V3**, ESP32 by nenaběhlo.
+- Na některých polích jsou lišty uprostřed přerušené (přerušená je i barevná čára). Pak obě poloviny modré lišty spoj propojkou.
+- Modrá LED na desce ESP32 svítí spolu s B4, to je v pořádku.
+
+### První zkouška: jedno tlačítko a jedna LED
 
 ![Zapojení tlačítka a LED na nepájivém poli](docs/zapojeni/tlacitko-a-led.png)
 
@@ -109,8 +143,8 @@ Tlačítko **→** dole dál nahrává přes USB.
 
 | Volání | Co dělá |
 |---|---|
-| `GET /status` | stav puků v JSON |
-| `POST /puk/{sada}/{i}/toggle` | přepne puk, zatím jen `/puk/a/1/toggle` |
+| `GET /status` | stav puků a sekundy do zhasnutí v JSON |
+| `POST /puk/{sada}/{i}/toggle` | přepne puk, sada je `a` nebo `b`, puky se číslují od 1 |
 
 ### Když to nejde
 

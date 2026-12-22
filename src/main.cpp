@@ -1,41 +1,60 @@
 #include <Arduino.h>
+#include <Panel.h>
 #include <Tlacitko.h>
 
 #include "piny.h"
-#include "puk.h"
 #include "sit.h"
 
-// Zatím jen puk 1 sady A.
-constexpr uint8_t PIN_TLACITKA = PINY_TLACITEK[0][0];
-constexpr uint8_t PIN_LED = PINY_LED[0][0];
+static_assert(POCET_SAD == Panel::SAD, "Počet sad v piny.h a v Panel.h se liší");
 
-Tlacitko tlacitko;
-bool splneno = false;
+// Zatím jen jednobarevný režim: každý puk má vlastní LED.
+constexpr uint8_t PUKU_V_SADE = MAX_PUKU_JEDNOBAREVNY;
+constexpr uint32_t DOBA_ZHASNUTI_MS = 5 * 60 * 1000;
 
-bool jePukSplneny() {
-  return splneno;
-}
+Panel panel(PUKU_V_SADE, DOBA_ZHASNUTI_MS);
+Tlacitko tlacitka[POCET_SAD][PUKU_V_SADE];
 
-void prepniPuk() {
-  splneno = !splneno;
-  digitalWrite(PIN_LED, splneno ? HIGH : LOW);
-  Serial.printf("Puk A1: %s\n", splneno ? "Splněno" : "Nesplněno");
+void vypisStisk(uint8_t sada, uint8_t puk) {
+  Serial.printf("Puk %c%u: %s\n", 'A' + sada, puk + 1, panel.jeSplneno(sada, puk) ? "Splněno" : "Nesplněno");
+  if (panel.oslava(sada) == Panel::Oslava::Velka) {
+    Serial.println("Velká oslava!");
+  } else if (panel.oslava(sada) == Panel::Oslava::Sady) {
+    Serial.printf("Oslava sady %c!\n", 'A' + sada);
+  }
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(PIN_TLACITKA, INPUT_PULLUP);
-  pinMode(PIN_LED, OUTPUT);
-  digitalWrite(PIN_LED, LOW);
-  Serial.println("Oblékáček běží, zmáčkni tlačítko A1.");
-  pripravSit();
+  for (uint8_t s = 0; s < POCET_SAD; s++) {
+    for (uint8_t p = 0; p < PUKU_V_SADE; p++) {
+      pinMode(PINY_TLACITEK[s][p], INPUT_PULLUP);
+      pinMode(PINY_LED[s][p], OUTPUT);
+      digitalWrite(PINY_LED[s][p], LOW);
+    }
+  }
+  Serial.println("Oblékáček běží.");
+  pripravSit(panel);
 }
 
 void loop() {
-  const bool sepnuto = digitalRead(PIN_TLACITKA) == LOW;
-  if (tlacitko.aktualizuj(sepnuto, millis())) {
-    prepniPuk();
+  const uint32_t ted = millis();
+  for (uint8_t s = 0; s < POCET_SAD; s++) {
+    for (uint8_t p = 0; p < PUKU_V_SADE; p++) {
+      const bool sepnuto = digitalRead(PINY_TLACITEK[s][p]) == LOW;
+      if (tlacitka[s][p].aktualizuj(sepnuto, ted)) {
+        panel.prepni(s, p, ted);
+        vypisStisk(s, p);
+      }
+    }
   }
+
+  panel.aktualizuj(ted);
+  for (uint8_t s = 0; s < POCET_SAD; s++) {
+    for (uint8_t p = 0; p < PUKU_V_SADE; p++) {
+      digitalWrite(PINY_LED[s][p], panel.sviti(s, p, ted) ? HIGH : LOW);
+    }
+  }
+
   obsluzSit();
   delay(1);
 }
