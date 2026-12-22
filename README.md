@@ -66,6 +66,8 @@ Zapojuj s odpojeným USB kabelem. Pět děr vedle sebe v jednom řádku (a–e n
 - ESP32 může ležet vedle pole a vodiče se zdířkou na konci nasuneš přímo na piny. Když je ESP32 zapíchnuté v poli, zapíchni vodič do volné díry ve stejném řádku jako pin a pro součástky použij druhé pole.
 - Tlačítko nepotřebuje žádný odpor, stará se o něj firmware.
 
+Úprava koupeného puku a jeho zapojení místo tlačítka a LED: [docs/navody/puk-jednobarevny.md](docs/navody/puk-jednobarevny.md)
+
 Všechny piny pro oba režimy jsou v [include/piny.h](include/piny.h).
 
 ## Nahrání do ESP32 z Windows
