@@ -150,7 +150,7 @@ Tlačítko **→** dole dál nahrává přes USB.
 
 - **Dole na liště není šipka →**: otevřená složka neobsahuje `platformio.ini`. Otevři správnou složku nebo větev, pak `Ctrl+Shift+P` → **Developer: Reload Window**.
 - **Wi-Fi se nepřipojí**: zkontroluj název a heslo ve `wifi_udaje.h` (záleží na velikosti písmen) a jestli router vysílá 2,4 GHz.
-- **`oblekacek.local` se neotevře**: zkus adresu s čísly ze sériového monitoru a zkontroluj, že zařízení je na stejné Wi-Fi, ne v síti pro hosty.
+- **`oblekacek.local` se neotevře**: adresa musí začínat `http://`, ne `https://`. Když to nepomůže, zkus adresu s čísly ze sériového monitoru a zkontroluj, že zařízení je na stejné Wi-Fi, ne v síti pro hosty.
 - **Port se nenašel**: zkus jiný kabel a zkontroluj krok 3.
 - **Port je obsazený (Access is denied)**: zavři sériový monitor, i ten v Arduino IDE.
 - **LED nesvítí, ale výpis se mění**: LED je nejspíš obráceně, prohoď její nožičky.
