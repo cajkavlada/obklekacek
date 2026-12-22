@@ -11,24 +11,26 @@ Do puku se připájí **jen 4 vodiče** na 4 místa. Nic dalšího se nepájí. 
 | 3 modrý | jedna nožička spínače | ESP32 pozná stisk |
 | 4 žlutý | spodní konec malého odporu nad čipem | ESP32 rozsvítí světlo |
 
-Čip se jen odřízne nožem. Místo **T** slouží jen k měření.
+Čip se jen odřízne nožem. Místa **T** si nevšímej.
 
 Vezmi puk, kterého je nejméně škoda, dva z dvanácti jsou navíc. Postupuj po krocích, po každém se dá přestat.
 
 ## Krok 1: dvě měření, bez pájení
 
-Multimetr umí **pípnout, když jsou dvě místa vodivě spojená**. Nic jiného teď nepotřebuješ.
+Multimetr umí **pípnout, když jsou dvě místa vodivě spojená**. Navíc jím jednou změříme napětí.
 
 1. Vyndej z puku baterie.
 2. Černý kabel multimetru dej do `COM`, červený do `VΩ`. Kolečko otoč na značku reproduktoru nebo vlnek.
 3. Dotkni se hroty o sebe. Má to pípnout, takže multimetr funguje.
 4. **Spínač:** jeden hrot drž na velké kapce `BT−`. Druhým se postupně dotkni všech čtyř nožiček spínače a zapiš si, které pípnou. Čekám, že dvě pípnou a dvě ne.
-5. **Místo T:** jeden hrot nech na `BT−`, druhým se dotkni místa T. Má to pípnout.
+5. **Řízení světla:** vrať baterie a kolečko otoč na stejnosměrné napětí (`V⎓`, rozsah 20 V). Černý hrot drž na `BT−`, červeným se dotkni místa 4 (spodní konec malého odporu). Zapiš napětí, když puk nesvítí, a potom, když svítí.
 
 | Co vyšlo | Co dál |
 |---|---|
-| Dvě nožičky spínače pípají a T taky | V pořádku, pokračuj krokem 2. |
-| Cokoliv jiného | Zastav se a napiš, co pípalo. Zapojení bude jiné. |
+| Dvě nožičky spínače pípají. Napětí je zhasnuto asi 0 V, rozsvíceno asi 3 až 4,5 V. | V pořádku, pokračuj krokem 2. |
+| Cokoliv jiného | Zastav se a napiš, co vyšlo. Zapojení bude jiné. |
+
+U prvního puku pípaly obě levé nožičky spínače (S1 a S3), modrý vodič proto patří na pravou dolní.
 
 ## Krok 2: odříznout čip, bez pájení
 
