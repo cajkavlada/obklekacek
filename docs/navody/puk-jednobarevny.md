@@ -51,12 +51,20 @@ Baterie zase vyndej. Páječku nastav na 350 °C.
 
 **Nejdřív trénink:** zkus si připájet kousek drátu na jiné místo desky puku, který je navíc, dokud to nepůjde lehce.
 
+**Vodiče:** kabel SYKFY má plné měděné dráty 0,5 mm, které jdou zasunout rovnou do nepájivého pole. Jsou ale tuhé a malou plošku můžou páčením utrhnout. Proto je ještě před pájením přilep k desce páskou nebo tavným lepidlem asi 1 cm od konce. Na místa 3 a 4 se na zkoušku lépe hodí tenký ohebný propojovací kablík s ustřiženým koncem.
+
+| Kabel | Žil | Na kolik puků stačí |
+|---|---|---|
+| SYKFY 3x2x0,5 | 6 | 2 (společné `+V` a `GND`, pro každý puk `SW` a `LED`) |
+| SYKFY 5x2x0,5 | 10 | 4 |
+
 Pro každý vodič:
 
-1. Odizoluj asi 2 mm konce a nanes na něj trochu cínu.
+1. Odizoluj asi 2 mm konce a nanes na něj trochu cínu. U míst 3 a 4 ho pak zkrať asi na 1 mm.
 2. Desku přilep páskou ke stolu a přilep i vodič, aby konec sám ležel na správném místě. Budeš mít volné ruce.
-3. Dej na místo tavidlo a dotkni se ho hrotem s malou kapkou cínu asi na 1 až 2 sekundy. Cín se slije.
-4. Zatáhni jemně za vodič, jestli drží.
+3. Velké kapky 1 a 2: přilož hrot, za 2 až 4 sekundy se kapka roztaví. Zanoř do ní konec vodiče, oddal hrot a 3 sekundy nehýbej.
+4. Malá místa 3 a 4: dej tavidlo a dotkni se plošky i vodiče hrotem s malou kapkou cínu asi na 1 až 2 sekundy.
+5. Zatáhni jemně za vodič, jestli drží. Než spoj opravíš, nech ho 10 sekund vychladnout.
 
 Začni velkými kapkami 1 a 2, pak udělej 3 a 4. **Modrý vodič patří na nožičku spínače, která v kroku 1 nepípala.** Na obrázku je vyznačená ta, kde to čekám.
 
