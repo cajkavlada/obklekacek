@@ -7,7 +7,7 @@ Nástěnný „oblékací panel“ pro děti: 8 háčků na oblečení, nad kaž
 
 ## Stav
 
-Kostra firmwaru: jedno tlačítko přepíná jednu LED. Další kroky jsou v GitHub Issues.
+Jedno tlačítko přepíná jednu LED, panel je na domácí Wi-Fi jako `http://oblekacek.local/`. Další kroky jsou v GitHub Issues.
 
 ## Zapojení na nepájivém poli
 
@@ -84,9 +84,39 @@ Tlačítka jsou na liště úplně dole ve VS Code:
 2. Když se vypisuje `Connecting....` a nahrávání nezačne, podrž na desce tlačítko **BOOT**, dokud se nerozběhne.
 3. Po hlášce `SUCCESS` klikni na zástrčku a zmáčkni tlačítko na poli. LED se přepne a vypíše se `Puk A1: Splněno` nebo `Puk A1: Nesplněno`.
 
+## Wi-Fi a stránka v prohlížeči
+
+### Nastavení (jen jednou)
+
+1. Ve VS Code ve složce `include` klikni pravým na `wifi_udaje.example.h` → **Copy**, pak pravým na složku `include` → **Paste**. Kopii přejmenuj na `wifi_udaje.h`.
+2. V kopii přepiš název a heslo domácí Wi-Fi a ulož ji (`Ctrl+S`). Git tento soubor ignoruje, heslo se nikam neodešle.
+3. Nahraj firmware přes USB (**→**). První nahrání s Wi-Fi musí být přes USB.
+4. Otevři sériový monitor (zástrčka). Za chvíli se vypíše `Wi-Fi připojena: http://oblekacek.local/ nebo http://192.168.…`. Když nic nevidíš, zmáčkni na ESP32 tlačítko **EN** (restart).
+5. Otevři `http://oblekacek.local/` v mobilu nebo PC na stejné Wi-Fi.
+
+ESP32 umí jen Wi-Fi v pásmu **2,4 GHz**.
+
+### Nahrávání přes Wi-Fi
+
+ESP32 pak stačí napájet, k počítači už být připojené nemusí. Počítač musí být na stejné Wi-Fi.
+
+1. Ve VS Code klikni vlevo na ikonu mravence → **Project Tasks → panel-wifi → General → Upload**.
+2. Když se Windows zeptají na bránu firewall pro Python, povol přístup v soukromé síti. ESP32 si firmware stahuje z počítače, bez povolení nahrání selže.
+
+Tlačítko **→** dole dál nahrává přes USB.
+
+### API
+
+| Volání | Co dělá |
+|---|---|
+| `GET /status` | stav puků v JSON |
+| `POST /puk/{sada}/{i}/toggle` | přepne puk, zatím jen `/puk/a/1/toggle` |
+
 ### Když to nejde
 
 - **Dole na liště není šipka →**: otevřená složka neobsahuje `platformio.ini`. Otevři správnou složku nebo větev, pak `Ctrl+Shift+P` → **Developer: Reload Window**.
+- **Wi-Fi se nepřipojí**: zkontroluj název a heslo ve `wifi_udaje.h` (záleží na velikosti písmen) a jestli router vysílá 2,4 GHz.
+- **`oblekacek.local` se neotevře**: zkus adresu s čísly ze sériového monitoru a zkontroluj, že zařízení je na stejné Wi-Fi, ne v síti pro hosty.
 - **Port se nenašel**: zkus jiný kabel a zkontroluj krok 3.
 - **Port je obsazený (Access is denied)**: zavři sériový monitor, i ten v Arduino IDE.
 - **LED nesvítí, ale výpis se mění**: LED je nejspíš obráceně, prohoď její nožičky.
@@ -99,7 +129,8 @@ Ve VS Code otevřeš terminál s příkazem `pio` přes ikonu mravence → **Mis
 | Příkaz | Co dělá |
 |---|---|
 | `pio run` | sestaví firmware |
-| `pio run -t upload` | sestaví a nahraje |
+| `pio run -t upload` | sestaví a nahraje přes USB |
+| `pio run -e panel-wifi -t upload` | sestaví a nahraje přes Wi-Fi |
 | `pio device monitor` | sériový monitor |
 | `pio test -e testy` | testy logiky na počítači bez ESP32 (na Windows potřebují navíc překladač `gcc`) |
 

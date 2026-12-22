@@ -11,3 +11,6 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Údaje k domácí Wi-Fi
+include/wifi_udaje.h
