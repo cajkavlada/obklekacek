@@ -16,6 +16,10 @@ public:
 
   Panel(uint8_t pukuVSade, uint32_t dobaZhasnutiMs);
 
+  // Přebývající puky zhasne a přestane je počítat do splněné sady.
+  void nastavPocetPuku(uint8_t sada, uint8_t pocet);
+  void nastavDobuZhasnuti(uint32_t ms) { dobaZhasnutiMs_ = ms; }
+
   uint8_t pocetPuku(uint8_t sada) const { return pocet_[sada]; }
   bool jeSplneno(uint8_t sada, uint8_t puk) const { return splneno_[sada][puk]; }
 

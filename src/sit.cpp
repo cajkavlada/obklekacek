@@ -7,6 +7,7 @@
 #include <WiFi.h>
 #include <uri/UriBraces.h>
 
+#include "nastaveni_panelu.h"
 #include "stranka.h"
 
 #if __has_include("wifi_udaje.h")
@@ -24,17 +25,10 @@ constexpr uint16_t PORT_WEBU = 80;
 
 WebServer server(PORT_WEBU);
 Panel *panel = nullptr;
+Nastaveni *nastaveni = nullptr;
+uint32_t verzeNastaveni = 0;
 bool sluzbyBezi = false;
 bool pripojeno = false;
-
-// Výchozí jména a kusy. Měnit půjdou až v nastavení aplikace (issue #16).
-constexpr char NASTAVENI[] = R"json({"sady":[
-{"id":"a","jmeno":"Dítě 1","barva":"#ff7eb6","puky":[
-{"emoji":"🥾","nazev":"Boty"},{"emoji":"🧥","nazev":"Bunda"},{"emoji":"🧢","nazev":"Čepice"},
-{"emoji":"🧣","nazev":"Šála"},{"emoji":"👕","nazev":"Mikina"}]},
-{"id":"b","jmeno":"Dítě 2","barva":"#5aa9ff","puky":[
-{"emoji":"🥾","nazev":"Boty"},{"emoji":"🧥","nazev":"Bunda"},{"emoji":"🧢","nazev":"Čepice"},
-{"emoji":"🧣","nazev":"Šála"},{"emoji":"👕","nazev":"Mikina"}]}]})json";
 
 const char *nazevOslavy(Panel::Oslava oslava) {
   switch (oslava) {
@@ -46,7 +40,8 @@ const char *nazevOslavy(Panel::Oslava oslava) {
 
 void posliStav() {
   const uint32_t ted = millis();
-  String json = "{\"zbyvaS\":" + String((panel->zbyvaMs(ted) + 999) / 1000) + ",\"sady\":[";
+  String json = "{\"nastaveni\":" + String(verzeNastaveni) + ",\"zbyvaS\":" +
+                String((panel->zbyvaMs(ted) + 999) / 1000) + ",\"sady\":[";
   for (uint8_t s = 0; s < Panel::SAD; s++) {
     if (s > 0) json += ',';
     json += "{\"id\":\"";
@@ -90,10 +85,32 @@ void prepniZAplikace() {
   odpovez(platny && panel->prepni(sadaZAdresy(), puk[0] - '1', millis()));
 }
 
+void posliNastaveni() {
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", nastaveni->doJson().c_str());
+}
+
+void prijmiNastaveni() {
+  Nastaveni nove;
+  if (!nove.zJson(server.arg("plain").c_str())) {
+    server.send(400, "application/json", "{\"chyba\":\"neplatné nastavení\"}");
+    return;
+  }
+  if (!ulozNastaveni(nove)) {
+    server.send(500, "application/json", "{\"chyba\":\"nastavení se nepodařilo uložit\"}");
+    return;
+  }
+  *nastaveni = nove;
+  verzeNastaveni = nove.verze();
+  pouzijNastaveni(nove, *panel);
+  posliNastaveni();
+}
+
 void spustSluzby() {
   server.on("/", HTTP_GET, [] { server.send(200, "text/html; charset=utf-8", STRANKA); });
   server.on("/status", HTTP_GET, posliStav);
-  server.on("/nastaveni", HTTP_GET, [] { server.send(200, "application/json", NASTAVENI); });
+  server.on("/nastaveni", HTTP_GET, posliNastaveni);
+  server.on("/nastaveni", HTTP_POST, prijmiNastaveni);
   server.on(UriBraces("/puk/{}/{}/toggle"), HTTP_POST, prepniZAplikace);
   server.on(UriBraces("/sada/{}/vse"), HTTP_POST, [] { odpovez(panel->splnVse(sadaZAdresy(), millis())); });
   server.on(UriBraces("/sada/{}/vynulovat"), HTTP_POST, [] { odpovez(panel->vynulujSadu(sadaZAdresy())); });
@@ -118,8 +135,10 @@ void spustSluzby() {
 
 }  // namespace
 
-void pripravSit(Panel &p) {
+void pripravSit(Panel &p, Nastaveni &n) {
   panel = &p;
+  nastaveni = &n;
+  verzeNastaveni = n.verze();
   if (strlen(WIFI_JMENO) == 0) {
     Serial.println("Wi-Fi není nastavená, chybí include/wifi_udaje.h.");
     return;

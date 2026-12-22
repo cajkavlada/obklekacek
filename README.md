@@ -132,6 +132,10 @@ Tlačítka jsou na liště úplně dole ve VS Code:
 
 ESP32 umí jen Wi-Fi v pásmu **2,4 GHz**.
 
+### Nastavení panelu
+
+V aplikaci klepni vpravo nahoře na ⚙️. Změníš tam jména dětí, počet puků, emoji a názvy kusů a čas zhasnutí. Nastavení se ukládá do ESP32 a přežije vypnutí i nahrání nového firmwaru.
+
 ### Nahrávání přes Wi-Fi
 
 ESP32 pak stačí napájet, k počítači už být připojené nemusí. Počítač musí být na stejné Wi-Fi.
@@ -151,7 +155,8 @@ Tlačítko **→** dole dál nahrává přes USB.
 | `POST /sada/{sada}/vynulovat` | celá sada Nesplněno |
 | `POST /zhasnout` | celý panel Nesplněno |
 | `POST /oslava` | zkušební velká oslava, stav puků nezmění |
-| `GET /nastaveni` | jména, barvy a kusy v JSON, zatím pevně dané |
+| `GET /nastaveni` | nastavení v JSON: časovač, jména, počty puků a kusy |
+| `POST /nastaveni` | uloží celé nastavení, stejný JSON jako u čtení |
 
 ### Když to nejde
 

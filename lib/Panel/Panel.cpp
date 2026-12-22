@@ -24,6 +24,14 @@ Panel::Panel(uint8_t pukuVSade, uint32_t dobaZhasnutiMs) : dobaZhasnutiMs_(dobaZ
   }
 }
 
+void Panel::nastavPocetPuku(uint8_t sada, uint8_t pocet) {
+  if (sada >= SAD) {
+    return;
+  }
+  pocet_[sada] = pocet > MAX_PUKU ? MAX_PUKU : pocet;
+  for (uint8_t p = pocet_[sada]; p < MAX_PUKU; p++) splneno_[sada][p] = false;
+}
+
 bool Panel::prepni(uint8_t sada, uint8_t puk, uint32_t ted) {
   if (sada >= SAD || puk >= pocet_[sada]) {
     return false;
