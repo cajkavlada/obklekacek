@@ -23,6 +23,12 @@ public:
   // Vrátí false, když takový aktivní puk neexistuje.
   bool prepni(uint8_t sada, uint8_t puk, uint32_t ted);
 
+  // Akce z aplikace.
+  bool splnVse(uint8_t sada, uint32_t ted);  // celá sada Splněno, s oslavou
+  bool vynulujSadu(uint8_t sada);            // celá sada Nesplněno
+  void zhasni();                             // celý panel Nesplněno
+  void spustVelkouOslavu(uint32_t ted);      // jen efekt, stav puků nemění
+
   // Volat pořád dokola: ukončuje oslavy a po uplynutí časovače vše vynuluje.
   void aktualizuj(uint32_t ted);
 
@@ -37,7 +43,8 @@ public:
 private:
   bool jeSadaSplnena(uint8_t sada) const;
   bool jeNecoSplneno() const;
-  void vynuluj();
+  void ukonciOslavu(uint8_t sada);
+  void oslavSplnenouSadu(uint8_t sada, uint32_t ted);
 
   uint8_t pocet_[SAD];
   uint32_t dobaZhasnutiMs_;

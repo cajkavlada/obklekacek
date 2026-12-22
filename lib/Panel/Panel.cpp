@@ -34,24 +34,42 @@ bool Panel::prepni(uint8_t sada, uint8_t puk, uint32_t ted) {
   posledniStisk_ = ted;
 
   // Stisk ukončí běžící oslavu, aby bylo hned vidět, co udělal.
-  if (oslava_[sada] == Oslava::Velka) {
-    for (Oslava &oslava : oslava_) oslava = Oslava::Zadna;
-  }
-  oslava_[sada] = Oslava::Zadna;
-
-  if (!jeSadaSplnena(sada)) {
-    return true;
-  }
-  if (jeSadaSplnena(0) && jeSadaSplnena(1)) {
-    for (uint8_t s = 0; s < SAD; s++) {
-      oslava_[s] = Oslava::Velka;
-      zacatekOslavy_[s] = ted;
-    }
-  } else {
-    oslava_[sada] = Oslava::Sady;
-    zacatekOslavy_[sada] = ted;
+  ukonciOslavu(sada);
+  if (jeSadaSplnena(sada)) {
+    oslavSplnenouSadu(sada, ted);
   }
   return true;
+}
+
+bool Panel::splnVse(uint8_t sada, uint32_t ted) {
+  if (sada >= SAD) {
+    return false;
+  }
+  for (uint8_t p = 0; p < pocet_[sada]; p++) splneno_[sada][p] = true;
+  posledniStisk_ = ted;
+  ukonciOslavu(sada);
+  oslavSplnenouSadu(sada, ted);
+  return true;
+}
+
+bool Panel::vynulujSadu(uint8_t sada) {
+  if (sada >= SAD) {
+    return false;
+  }
+  ukonciOslavu(sada);
+  for (bool &splneno : splneno_[sada]) splneno = false;
+  return true;
+}
+
+void Panel::zhasni() {
+  for (uint8_t s = 0; s < SAD; s++) vynulujSadu(s);
+}
+
+void Panel::spustVelkouOslavu(uint32_t ted) {
+  for (uint8_t s = 0; s < SAD; s++) {
+    oslava_[s] = Oslava::Velka;
+    zacatekOslavy_[s] = ted;
+  }
 }
 
 void Panel::aktualizuj(uint32_t ted) {
@@ -61,7 +79,7 @@ void Panel::aktualizuj(uint32_t ted) {
     }
   }
   if (jeNecoSplneno() && ted - posledniStisk_ >= dobaZhasnutiMs_) {
-    vynuluj();
+    zhasni();
   }
 }
 
@@ -107,9 +125,19 @@ bool Panel::jeNecoSplneno() const {
   return false;
 }
 
-void Panel::vynuluj() {
-  for (uint8_t s = 0; s < SAD; s++) {
-    oslava_[s] = Oslava::Zadna;
-    for (bool &splneno : splneno_[s]) splneno = false;
+// Velká oslava běží na obou sadách, proto končí na obou najednou.
+void Panel::ukonciOslavu(uint8_t sada) {
+  if (oslava_[sada] == Oslava::Velka) {
+    for (Oslava &oslava : oslava_) oslava = Oslava::Zadna;
+  }
+  oslava_[sada] = Oslava::Zadna;
+}
+
+void Panel::oslavSplnenouSadu(uint8_t sada, uint32_t ted) {
+  if (jeSadaSplnena(0) && jeSadaSplnena(1)) {
+    spustVelkouOslavu(ted);
+  } else {
+    oslava_[sada] = Oslava::Sady;
+    zacatekOslavy_[sada] = ted;
   }
 }
