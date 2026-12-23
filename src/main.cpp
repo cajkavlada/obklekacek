@@ -2,6 +2,7 @@
 #include <Panel.h>
 #include <Tlacitko.h>
 
+#include "nastaveni_panelu.h"
 #include "piny.h"
 #include "sit.h"
 
@@ -9,9 +10,10 @@ static_assert(POCET_SAD == Panel::SAD, "Počet sad v piny.h a v Panel.h se liš�
 
 // Zatím jen jednobarevný režim: každý puk má vlastní LED.
 constexpr uint8_t PUKU_V_SADE = MAX_PUKU_JEDNOBAREVNY;
-constexpr uint32_t DOBA_ZHASNUTI_MS = 5 * 60 * 1000;
+static_assert(PUKU_V_SADE == Nastaveni::PUKU, "Počet puků v piny.h a v Nastaveni.h se liší");
 
-Panel panel(PUKU_V_SADE, DOBA_ZHASNUTI_MS);
+Nastaveni nastaveni;
+Panel panel(PUKU_V_SADE, 0);  // počty puků a časovač doplní nastavení v setup()
 Tlacitko tlacitka[POCET_SAD][PUKU_V_SADE];
 
 void vypisStisk(uint8_t sada, uint8_t puk) {
@@ -33,7 +35,9 @@ void setup() {
     }
   }
   Serial.println("Oblékáček běží.");
-  pripravSit(panel);
+  nastaveni = nactiNastaveni();
+  pouzijNastaveni(nastaveni, panel);
+  pripravSit(panel, nastaveni);
 }
 
 void loop() {
@@ -42,8 +46,10 @@ void loop() {
     for (uint8_t p = 0; p < PUKU_V_SADE; p++) {
       const bool sepnuto = digitalRead(PINY_TLACITEK[s][p]) == LOW;
       if (tlacitka[s][p].aktualizuj(sepnuto, ted)) {
-        panel.prepni(s, p, ted);
-        vypisStisk(s, p);
+        // Neaktivní puk panel odmítne.
+        if (panel.prepni(s, p, ted)) {
+          vypisStisk(s, p);
+        }
       }
     }
   }

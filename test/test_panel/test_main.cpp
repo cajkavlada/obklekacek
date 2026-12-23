@@ -125,6 +125,27 @@ static void test_zkusebni_oslava_nemeni_stav() {
   TEST_ASSERT_EQUAL(0, svitiCelkem(p, B, konec));
 }
 
+static void test_mene_puku_v_sade() {
+  Panel p(PUKU, DOBA);
+  p.prepni(A, 4, 0);
+  p.nastavPocetPuku(A, 2);
+  TEST_ASSERT_EQUAL(0, svitiCelkem(p, A, 0));
+  TEST_ASSERT_EQUAL(0, p.zbyvaMs(0));
+  TEST_ASSERT_FALSE(p.prepni(A, 2, 0));
+  p.prepni(A, 0, 0);
+  p.prepni(A, 1, 0);
+  TEST_ASSERT_TRUE(p.oslava(A) == Panel::Oslava::Sady);
+}
+
+static void test_zmena_casovace_plati_hned() {
+  Panel p(PUKU, DOBA);
+  p.prepni(A, 0, 0);
+  p.nastavDobuZhasnuti(60000);
+  TEST_ASSERT_EQUAL(50000, p.zbyvaMs(10000));
+  p.aktualizuj(60000);
+  TEST_ASSERT_FALSE(p.jeSplneno(A, 0));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_stisk_prepina_jen_svuj_puk);
@@ -136,5 +157,7 @@ int main() {
   RUN_TEST(test_preteceni_millis);
   RUN_TEST(test_akce_z_aplikace);
   RUN_TEST(test_zkusebni_oslava_nemeni_stav);
+  RUN_TEST(test_mene_puku_v_sade);
+  RUN_TEST(test_zmena_casovace_plati_hned);
   return UNITY_END();
 }
