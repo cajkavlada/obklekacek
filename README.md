@@ -11,6 +11,10 @@ Dvě sady po pěti pucích na nepájivém poli s oslavami a zhasnutím po 5 minu
 
 ## Zapojení na nepájivém poli
 
+### Všech 10 puků
+
+Konečné zapojení se třemi kabely a společným plus a minus: [Zapojení všech puků](docs/navody/zapojeni-vsech-puku.md).
+
 ### Dvě sady: 10 tlačítek a 10 LED
 
 ![Zapojení dvou sad na nepájivém poli](docs/zapojeni/dve-sady.png)

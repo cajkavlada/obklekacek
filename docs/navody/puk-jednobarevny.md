@@ -1,6 +1,6 @@
 # Úprava jednobarevného puku
 
-Do puku se připájí **jen 4 vodiče** na 4 místa. Nic dalšího se nepájí. Dvě z těch míst jsou velké kapky cínu u baterií, zbylá dvě mají asi milimetr.
+Do puku se připájí **jen 4 vodiče** na 4 místa. Nic dalšího se nepájí. Dvě z těch míst jsou velké kapky cínu u baterií, zbylá dvě mají asi milimetr a připájí se přes vyvrtané díry.
 
 ![Čtyři místa, kam se pájí vodiče](../zapojeni/puk-4-spoje.jpg)
 
@@ -51,12 +51,14 @@ Baterie zase vyndej. Páječku nastav na 350 °C.
 
 **Nejdřív trénink:** zkus si připájet kousek drátu na jiné místo desky puku, který je navíc, dokud to nepůjde lehce.
 
-**Vodiče:** kabel SYKFY má plné měděné dráty 0,5 mm, které jdou zasunout rovnou do nepájivého pole. Jsou ale tuhé a malou plošku můžou páčením utrhnout. Proto je ještě před pájením přilep k desce páskou nebo tavným lepidlem asi 1 cm od konce. Na místa 3 a 4 se na zkoušku lépe hodí tenký ohebný propojovací kablík s ustřiženým koncem.
+**Díry pro spínač a LED:** vodiče nesmí vést po straně součástek, dosedá tam krytka. Vyvrtej proto do destičky dvě malé díry, jednu vedle nožičky spínače a jednu těsně pod malým odporem. Lak kolem nich seškrábni na měď. Vodič prostrč zezadu a připájej ho na odkrytou měď, je tam mnohem víc místa než na samotné nožičce.
 
-| Kabel | Žil | Na kolik puků stačí |
-|---|---|---|
-| SYKFY 3x2x0,5 | 6 | 2 (společné `+V` a `GND`, pro každý puk `SW` a `LED`) |
-| SYKFY 5x2x0,5 | 10 | 4 |
+![Vyvrtané díry a odškrábnutý lak](../foto/puk-vyvrtane-diry.jpg)
+
+- Vodič v díře musí být izolovaný až k hornímu kraji. Destička je nejspíš hliníková a holý drát by se o ni mohl zkratovat.
+- Odkrytá měď z jednoho místa se nesmí dotýkat vedlejší cesty.
+
+**Kabel:** SYKFY 5x2x0,5 stačí na 4 puky. Jak vedou žíly mezi puky, je v návodu [Zapojení všech puků](zapojeni-vsech-puku.md).
 
 Pro každý vodič:
 
@@ -84,7 +86,9 @@ Bez baterií a bez ESP32:
 
 Když něco nesedí, puk k ESP32 nepřipojuj.
 
-## Krok 6: zapojení na nepájivé pole
+## Krok 6: zkouška jednoho puku na nepájivém poli
+
+Tohle je zapojení pro zkoušku jednoho puku. Konečné zapojení všech deseti je v návodu [Zapojení všech puků](zapojeni-vsech-puku.md).
 
 Odpory: 1 kΩ (hnědá, černá, červená), 10 kΩ (hnědá, černá, oranžová), 100 Ω (hnědá, černá, hnědá). Pětiproužkové začínají vždy hnědá, černá, černá a čtvrtý proužek je hnědý (1 kΩ), červený (10 kΩ) nebo černý (100 Ω).
 
